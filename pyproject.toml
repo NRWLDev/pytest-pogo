@@ -39,7 +39,7 @@ dependencies = [
 [project.urls]
 homepage = "https://github.com/NRWLDev/pytest-pogo"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
 
     "asyncpg >= 0.31.0",
