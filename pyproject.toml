@@ -116,6 +116,7 @@ line-length = 120
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+    "CPY",
     "B008",    # fastapi involves a lot of function calls in function definitions
     "D100",
     "D101",
