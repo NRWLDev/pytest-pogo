@@ -155,13 +155,8 @@ line-length = 120
 select = ["ALL"]
 ignore = [
     "CPY",
-    "B008",    # fastapi involves a lot of function calls in function definitions
-    "D100",
-    "D101",
-    "D102",
     "D103",
     "D104",
-    "D107",
     "FIX002",  # allow TODO
 ]
 
@@ -170,7 +165,7 @@ line-ending = "lf"
 quote-style = "double"
 
 [tool.ruff.lint.per-file-ignores]
-"tasks.py" = ["ANN", "E501", "INP001", "S"]
+"tasks.py" = ["ANN"]
 "tests/*" = ["ANN", "D", "S101", "INP001"]
 
 [tool.ruff.lint.flake8-quotes]
