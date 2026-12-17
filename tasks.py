@@ -54,3 +54,13 @@ def infra_test_stop(context):
     context.run(
         "docker compose -f unittest-compose.yml down",
     )
+
+
+@invoke.task
+def bump(context):
+    """Preview unreleased changes, then update the changelog and bump the version."""
+    context.run("git-cliff --config pyproject.toml --unreleased")
+    context.run("git-cliff --config pyproject.toml --unreleased --bump --prepend CHANGELOG.md")
+    result = context.run("git-cliff --bumped-version")
+    x = result.stdout.splitlines()[0].lstrip("v")
+    context.run(f"bumpversion {x}")
