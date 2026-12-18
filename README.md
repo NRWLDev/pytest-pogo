@@ -10,7 +10,9 @@
 
 
 Provides `pogo_engine` fixture which will apply local migrations at the start
-of the test session, and roll them back at the end.
+of the test session, and roll them back at the end. It is an async fixture
+provided through `pytest-asyncio`, running on a session scoped event loop
+whatever `asyncio_default_fixture_loop_scope` the project configures.
 
 Additionally `pytest-pogo` honours pytests `-v/--verbose` flags to increase log
 verbosity, if migrations don't appear to be applying correctly, this will

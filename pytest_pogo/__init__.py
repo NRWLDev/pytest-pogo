@@ -3,6 +3,7 @@ import sys
 from contextlib import contextmanager
 
 import pytest
+import pytest_asyncio
 
 import pogo_migrate.config
 import pogo_migrate.testing
@@ -37,7 +38,8 @@ def extract_verbosity() -> int:
     }.get(verbose, logging.DEBUG)
 
 
-@pytest.fixture(scope="session")
+# Declare the loop scope, so the fixture does not depend on the project's asyncio_default_fixture_loop_scope.
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
 async def pogo_engine(request: pytest.FixtureRequest):  # noqa: ANN201
     level = extract_verbosity()
     with caplog_session(request) as caplog, caplog.at_level(level):
