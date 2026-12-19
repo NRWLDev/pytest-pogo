@@ -119,6 +119,9 @@ def database_state(postgres_dsn: str, tables: tuple[str, ...], migration_ids: tu
         db = await asyncpg.connect(postgres_dsn)
         try:
             existing = [t for t in tables if await db.fetchval("SELECT to_regclass($1)", f"public.{t}") is not None]
+            # pogo's own tables are missing when the only run applied them in a transaction that was rolled back.
+            if await db.fetchval("SELECT to_regclass('public._pogo_migration')") is None:
+                return existing, 0
             stmt = "SELECT count(*) FROM public._pogo_migration WHERE migration_id = any($1::text[])"
             return existing, await db.fetchval(stmt, list(migration_ids))
         finally:
