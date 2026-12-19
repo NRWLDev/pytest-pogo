@@ -52,8 +52,11 @@ jobs:
       run: uv sync
 
     - name: Generate coverage report
+      # Start coverage before pytest, which loads the plugin through its entry point before pytest-cov starts measuring.
       run: |
-        uv run pytest --cov -x --cov-report=xml
+        uv run coverage run -m pytest
+        uv run coverage xml
+        uv run coverage report
 
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v7

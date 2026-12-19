@@ -145,13 +145,13 @@ env = [
 
 [tool.coverage.report]
 sort = "cover"
-fail_under = 95
+fail_under = 100
 show_missing = true
 skip_covered = true
 
 [tool.coverage.run]
 branch = true
-source = ["pytest_pogo"]
+source = ["src/pytest_pogo"]
 
 [tool.ruff]
 target-version = "py311"
