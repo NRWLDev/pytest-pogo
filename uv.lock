@@ -432,7 +432,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pogo-migrate", specifier = ">=0.4.1" },
-    { name = "pytest", specifier = ">=7" },
+    { name = "pytest", specifier = ">=8.2" },
     { name = "pytest-asyncio", specifier = ">=0.24" },
 ]
 

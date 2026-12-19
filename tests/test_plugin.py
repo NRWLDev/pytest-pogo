@@ -1,11 +1,13 @@
+import logging
 import os
 from pathlib import Path
+from unittest import mock
 
 import asyncpg
 import pytest
 
 import pogo_migrate.config
-import pytest_pogo  # noqa: F401
+import pytest_pogo
 
 
 @pytest.fixture
@@ -33,3 +35,99 @@ async def test_engine_applies_migrations(pogo_config):
     results = await db.fetch(stmt)
 
     assert [r["tablename"] for r in results] == ["_pogo_migration", "_pogo_version", "table_one", "table_two"]
+
+
+MIGRATION_ID = "20240101_01_abcde-pytester-migration"
+
+
+@pytest.fixture
+def project(pytester):
+    """A project using pytest-pogo, with one migration, run through pytester."""
+
+    def make(addopts: str = "") -> pytest.Pytester:
+        pytester.makepyprojecttoml(
+            f"""
+            [tool.pogo]
+            migrations = "./migrations"
+            database_config = "{{POSTGRES_DSN}}"
+
+            [tool.pytest.ini_options]
+            asyncio_default_fixture_loop_scope = "function"
+            addopts = "{addopts}"
+            """,
+        )
+        migrations = pytester.mkdir("migrations")
+        (migrations / f"{MIGRATION_ID}.sql").write_text(
+            "-- pytester\n-- depends:\n\n-- migrate: apply\nCREATE TABLE pytester_one ();\n"
+            "-- migrate: rollback\nDROP TABLE pytester_one;\n",
+        )
+        pytester.makepyfile(
+            """
+            import logging
+
+            first = {}
+
+
+            def test_migrated(pogo_engine, pogo_config):
+                # The pogo log level is only changed while migrations apply or roll back.
+                assert logging.getLogger("pogo_core").level == logging.NOTSET
+                first["config"] = pogo_config
+
+
+            def test_config_loaded_once(pogo_engine, pogo_config):
+                assert pogo_config is first["config"]
+            """,
+        )
+        return pytester
+
+    return make
+
+
+@pytest.mark.parametrize("args", [("-v",), ("-v", "-v"), ("-vv",), ("--verbose",)])
+def test_verbose_shows_migration_logs(project, args):
+    # -rP shows the logs captured while the first test set up, and the last tore down, the session fixture.
+    result = project().runpytest("-p", "no:random_order", "-rP", *args)
+
+    result.assert_outcomes(passed=2)
+    result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*", f"*Rolling back {MIGRATION_ID}*"])
+
+
+@pytest.mark.parametrize("args", [(), ("-q",)])
+def test_quiet_hides_migration_logs(project, args):
+    result = project().runpytest("-p", "no:random_order", "-rP", *args)
+
+    result.assert_outcomes(passed=2)
+    result.stdout.no_fnmatch_line("*Applying*")
+    result.stdout.no_fnmatch_line("*Rolling back*")
+
+
+def test_verbosity_from_addopts(project):
+    result = project(addopts="-v").runpytest("-p", "no:random_order", "-rP")
+
+    result.assert_outcomes(passed=2)
+    result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*"])
+
+
+def test_live_logging_shows_migration_logs(project):
+    # pytest raises verbosity to 1 for live logging, so migration progress shows with it.
+    result = project().runpytest("-p", "no:random_order", "-o", "log_cli=true")
+
+    result.assert_outcomes(passed=2)
+    result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*", f"*Rolling back {MIGRATION_ID}*"])
+
+
+@pytest.mark.parametrize(
+    ("verbosity", "level"),
+    [
+        (-1, logging.ERROR),
+        (0, logging.ERROR),
+        (1, logging.WARNING),
+        (2, logging.INFO),
+        (3, logging.DEBUG),
+        (5, logging.DEBUG),
+    ],
+)
+def test_log_level(verbosity, level):
+    config = mock.Mock(get_verbosity=mock.Mock(return_value=verbosity))
+
+    assert pytest_pogo.log_level(config) == level
