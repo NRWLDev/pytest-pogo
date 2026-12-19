@@ -38,3 +38,12 @@ applied or rolled back is shown.
 
 If migrations don't appear to be applying correctly, run with `-vv -rP` (or
 more `v`s) to see more.
+
+## pytest-xdist
+
+With [pytest-xdist](https://pypi.org/project/pytest-xdist/) each worker runs its
+own test session, so each one applies the migrations at its start and rolls them
+back at its end. Concurrent applies are safe, pogo serialises migration runs with
+a database lock, but the first worker to finish rolls the migrations back while
+the others are still running tests. Until this is handled, don't use
+`pogo_engine` with xdist unless each worker has its own database.

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from pathlib import Path
@@ -63,9 +64,23 @@ def project(pytester):
         )
         pytester.makepyfile(
             """
+            import asyncio
             import logging
 
+            import asyncpg
+
             first = {}
+
+
+            def test_table_created(pogo_engine, pogo_config):
+                async def tables():
+                    db = await asyncpg.connect(pogo_config.database_dsn)
+                    try:
+                        return await db.fetchval("SELECT to_regclass('public.pytester_one') IS NOT NULL")
+                    finally:
+                        await db.close()
+
+                assert asyncio.run(tables())
 
 
             def test_migrated(pogo_engine, pogo_config):
@@ -83,12 +98,30 @@ def project(pytester):
     return make
 
 
+def test_migrations_rolled_back(project, postgres_dsn):
+    # Synchronous: the inner run starts its own event loop, which can't run inside this test's.
+    result = project().runpytest("-p", "no:random_order")
+
+    result.assert_outcomes(passed=3)
+
+    async def state():
+        db = await asyncpg.connect(postgres_dsn)
+        try:
+            table = await db.fetchval("SELECT to_regclass('public.pytester_one')")
+            stmt = "SELECT count(*) FROM public._pogo_migration WHERE migration_id = $1"
+            return table, await db.fetchval(stmt, MIGRATION_ID)
+        finally:
+            await db.close()
+
+    assert asyncio.run(state()) == (None, 0)
+
+
 @pytest.mark.parametrize("args", [("-v",), ("-v", "-v"), ("-vv",), ("--verbose",)])
 def test_verbose_shows_migration_logs(project, args):
     # -rP shows the logs captured while the first test set up, and the last tore down, the session fixture.
     result = project().runpytest("-p", "no:random_order", "-rP", *args)
 
-    result.assert_outcomes(passed=2)
+    result.assert_outcomes(passed=3)
     result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*", f"*Rolling back {MIGRATION_ID}*"])
 
 
@@ -96,7 +129,7 @@ def test_verbose_shows_migration_logs(project, args):
 def test_quiet_hides_migration_logs(project, args):
     result = project().runpytest("-p", "no:random_order", "-rP", *args)
 
-    result.assert_outcomes(passed=2)
+    result.assert_outcomes(passed=3)
     result.stdout.no_fnmatch_line("*Applying*")
     result.stdout.no_fnmatch_line("*Rolling back*")
 
@@ -104,7 +137,7 @@ def test_quiet_hides_migration_logs(project, args):
 def test_verbosity_from_addopts(project):
     result = project(addopts="-v").runpytest("-p", "no:random_order", "-rP")
 
-    result.assert_outcomes(passed=2)
+    result.assert_outcomes(passed=3)
     result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*"])
 
 
@@ -112,7 +145,7 @@ def test_live_logging_shows_migration_logs(project):
     # pytest raises verbosity to 1 for live logging, so migration progress shows with it.
     result = project().runpytest("-p", "no:random_order", "-o", "log_cli=true")
 
-    result.assert_outcomes(passed=2)
+    result.assert_outcomes(passed=3)
     result.stdout.fnmatch_lines([f"*Applying {MIGRATION_ID}*", f"*Rolling back {MIGRATION_ID}*"])
 
 

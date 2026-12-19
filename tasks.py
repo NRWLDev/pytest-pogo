@@ -37,7 +37,10 @@ def tests(context):
 @invoke.task
 def tests_coverage(context):
     """Run pytest unit tests with coverage."""
-    context.run("pytest --cov -x --cov-report=xml")
+    # Start coverage before pytest, which loads the plugin through its entry point before pytest-cov starts measuring.
+    context.run("coverage run -m pytest -x")
+    context.run("coverage xml")
+    context.run("coverage report")
 
 
 @invoke.task
