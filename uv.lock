@@ -294,33 +294,33 @@ wheels = [
 
 [[package]]
 name = "pogo-core"
-version = "0.1.6"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asyncpg" },
     { name = "sqlglot" },
     { name = "sqlparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f1/97/90dd5a141f438203db2e354d5a54e237fff912fbb03219dbe0599d8fb28d/pogo_core-0.1.6.tar.gz", hash = "sha256:7dd832bdd50c10d74cabb91e0f4d3ac97d560e603315757f9aaec781c9388ab0", size = 76483, upload-time = "2026-09-23T10:59:26.685Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6f/36/b52ef5452c37510c7a5b5367cf772df823379872bd3929ade17cabd12304/pogo_core-0.2.1.tar.gz", hash = "sha256:ffc1ee1b636ce1bcd106203a1ca004997241efe37fdaa3bb247ff14f4340036d", size = 66583, upload-time = "2026-12-19T10:54:19.317Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/17/138baf84563dd7029ff6d53789ff4a67be04b3f7f0d80ceb17d5565c188f/pogo_core-0.1.6-py3-none-any.whl", hash = "sha256:94c295cca5220f92ebc598a321eee941ecc14096356f647a6e62af7f6bb81314", size = 12539, upload-time = "2026-09-23T10:59:25.764Z" },
+    { url = "https://files.pythonhosted.org/packages/10/df/89f1bfefbd371d5f3d28b097d4e62f09450e527ec4bacb2271897f9beda4/pogo_core-0.2.1-py3-none-any.whl", hash = "sha256:1b8fd4ba9b13d9d02aba7dbe74784647f35eba6847bf0c56e9ab5919fd48c3ec", size = 15980, upload-time = "2026-12-19T10:54:18.448Z" },
 ]
 
 [[package]]
 name = "pogo-migrate"
-version = "0.4.7"
+version = "0.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pogo-core" },
     { name = "python-dotenv" },
-    { name = "rtoml" },
     { name = "sqlglot" },
     { name = "sqlparse" },
     { name = "tabulate" },
+    { name = "tomli-w" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/72/e9/a9b37287d8849cc0a4e59b26689c6dfdb201d6e06c8be7ef6545c84b5f16/pogo_migrate-0.4.7.tar.gz", hash = "sha256:544f4e4801db99c52fc24b4a08534bccbce2365afaa59d3aa2da2ea7df00a211", size = 81976, upload-time = "2026-09-23T13:34:06.374Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bb/36/ed43a2d226b265e93bef6c7cef316bde68e2970c9294c8a3bb43a1f38182/pogo_migrate-0.5.1.tar.gz", hash = "sha256:4b67a0671469e58696b36f3b40306f930177eb5a92a89467eb44931a93d6b982", size = 82180, upload-time = "2026-12-19T12:20:44.274Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/0d/74c74b04d0528a5100c10ea079c136bf8a5b0e7c2144364c249990eb0b83/pogo_migrate-0.4.7-py3-none-any.whl", hash = "sha256:f83162e80cd520eb01e4db8bbe87e60151b508f41b75e73e19a99def46d2ff98", size = 16627, upload-time = "2026-09-23T13:34:05.337Z" },
+    { url = "https://files.pythonhosted.org/packages/af/64/14c36c07b1df41c7d481b92413ecb5c78ee3cd81387ef31d37b266bd98d5/pogo_migrate-0.5.1-py3-none-any.whl", hash = "sha256:00f3fbf104cf9ad15c6fc6109fb113ebd354ebcd81d57441ff50480f337eb982", size = 24600, upload-time = "2026-12-19T12:20:43.316Z" },
 ]
 
 [[package]]
@@ -411,6 +411,7 @@ name = "pytest-pogo"
 version = "0.2.1"
 source = { editable = "." }
 dependencies = [
+    { name = "pogo-core" },
     { name = "pogo-migrate" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -431,7 +432,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pogo-migrate", specifier = ">=0.4.1" },
+    { name = "pogo-core", specifier = ">=0.2.1" },
+    { name = "pogo-migrate", specifier = ">=0.5.0" },
     { name = "pytest", specifier = ">=8.2" },
     { name = "pytest-asyncio", specifier = ">=0.24" },
 ]
@@ -602,6 +604,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz", hash = "sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d", size = 91754, upload-time = "2026-03-04T18:55:34.402Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl", hash = "sha256:f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3", size = 39814, upload-time = "2026-03-04T18:55:31.284Z" },
+]
+
+[[package]]
+name = "tomli-w"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/19/75/241269d1da26b624c0d5e110e8149093c759b7a286138f4efd61a60e75fe/tomli_w-1.2.0.tar.gz", hash = "sha256:2dd14fac5a47c27be9cd4c976af5a12d87fb1f0b4512f81d69cce3b35ae25021", size = 7184, upload-time = "2025-01-15T12:07:24.262Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c7/18/c86eb8e0202e32dd3df50d43d7ff9854f8e0603945ff398974c1d91ac1ef/tomli_w-1.2.0-py3-none-any.whl", hash = "sha256:188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90", size = 6675, upload-time = "2025-01-15T12:07:22.074Z" },
 ]
 
 [[package]]

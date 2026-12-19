@@ -31,7 +31,8 @@ classifiers = [
 ]
 
 dependencies = [
-    "pogo-migrate >= 0.4.1",
+    "pogo-core >= 0.2.1",
+    "pogo-migrate >= 0.5.0",
     "pytest >= 8.2",
     "pytest-asyncio >= 0.24",
 ]
@@ -148,6 +149,9 @@ sort = "cover"
 fail_under = 100
 show_missing = true
 skip_covered = true
+exclude_also = [
+    "if t.TYPE_CHECKING:",
+]
 
 [tool.coverage.run]
 branch = true
