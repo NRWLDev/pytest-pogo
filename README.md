@@ -10,12 +10,38 @@
 
 
 Provides `pogo_engine` fixture which will apply local migrations at the start
-of the test session, and roll them back at the end. It is an async fixture
+of the test session, and roll them back at the end. Migrations from installed
+pogo plugins are included, as `pogo apply` does. It is an async fixture
 provided through `pytest-asyncio`, running on a session scoped event loop
 whatever `asyncio_default_fixture_loop_scope` the project configures.
 
 The `pogo_config` fixture provides the project's pogo configuration, loaded once
-per test session.
+per test session. `pogo_engine` takes the migrations location, database and
+schema from it.
+
+## Using your own connection
+
+By default `pogo_engine` opens its own connection to the configured
+`database_config`. To apply the migrations on a connection your tests already
+manage, override the `pogo_connection` fixture; the configured database is then
+not needed. The override must be session scoped and run on the session event
+loop. For example, to apply the migrations inside a transaction that is never
+committed:
+
+```python
+import asyncpg
+import pytest_asyncio
+
+
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
+async def pogo_connection():
+    db = await asyncpg.connect("postgres://...")
+    transaction = db.transaction()
+    await transaction.start()
+    yield db
+    await transaction.rollback()
+    await db.close()
+```
 
 ## Logs
 
