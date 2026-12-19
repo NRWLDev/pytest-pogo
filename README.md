@@ -14,6 +14,27 @@ of the test session, and roll them back at the end. It is an async fixture
 provided through `pytest-asyncio`, running on a session scoped event loop
 whatever `asyncio_default_fixture_loop_scope` the project configures.
 
-Additionally `pytest-pogo` honours pytests `-v/--verbose` flags to increase log
-verbosity, if migrations don't appear to be applying correctly, this will
-capture more verbose logs.
+The `pogo_config` fixture provides the project's pogo configuration, loaded once
+per test session.
+
+## Logs
+
+`pytest-pogo` sets the level of pogo's migration logs from pytest's verbosity,
+the same way `pogo -v` does, including verbosity set in `addopts`:
+
+| Verbosity | Level |
+|---|---|
+| default, `-q` | `ERROR` |
+| `-v` | `WARNING` (each migration applied or rolled back) |
+| `-vv` | `INFO` |
+| `-vvv` | `DEBUG` |
+
+The logs go through pytest's own log handling. They are captured with the test
+whose setup applies the migrations (the first test using `pogo_engine`) and the
+one whose teardown rolls them back (the last), and shown when that test fails or
+with `-rP`. With live logging (`log_cli = true`) they are shown as they happen;
+pytest raises verbosity to at least `-v` for live logging, so each migration
+applied or rolled back is shown.
+
+If migrations don't appear to be applying correctly, run with `-vv -rP` (or
+more `v`s) to see more.
