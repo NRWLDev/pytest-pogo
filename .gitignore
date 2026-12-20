@@ -1,2 +1,4 @@
 coverage.xml
 .coverage
+__pycache__/
+*.py[cod]
